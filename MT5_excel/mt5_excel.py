@@ -24,24 +24,22 @@ def excel_clear_range(ws_name, cell_range):
     for cell in row:
       cell.value = None
 
-def clear_deals():
-  for ws_name in ws_deals:
-    for cell_range in data_deals:
+def excel_clear_mult_ws(ws_list, range_list):
+  for ws_name in ws_list:
+    for cell_range in range_list:
       excel_clear_range(ws_name, cell_range)
 
-def clear_pos():
-  for ws_name in ws_pos:
-    for cell_range in data_pos:
-      excel_clear_range(ws_name, cell_range)
+def mt5_init():
+  for ws_list in [ws_deals, ws_pos, ws_now]:    
+    if ws_list == ws_deals:
+        range_list = data_deals
+    elif ws_list == ws_pos:
+        range_list = data_pos
+    else:
+      range_list = data_now
+    excel_clear_mult_ws(ws_list, range_list)
 
-def clear_now():
-  for ws_name in ws_now:
-    for cell_range in data_now:
-      excel_clear_range(ws_name, cell_range)
-
-clear_deals()
-clear_pos()
-clear_now()
+mt5_init()
 
 wb.save(file_path)
 wb.close ()
