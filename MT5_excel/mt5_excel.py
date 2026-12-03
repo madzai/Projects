@@ -5,41 +5,70 @@ file_name = "MT5 - 12 Nov 2026 - Copy.xlsx"
 folder_path = "E:/Investment/Stocks/MT5 Reports/"
 file_path = folder_path + file_name
 
+y_source_pos = "A8:M201" 
+y_source_deals = "A634:N1120"
+y_source_now = "A1124:L1124"
+y_source_bal_r1 = 1126
+
+z_source_pos = "A8:M254" 
+z_source_deals = "A795:N1392"
+z_source_now = ""
+z_source_bal_r1 = 1126
+
 wb = load_workbook(file_path)
-
-# Specify worksheet names
-ws_deals = ['y deals', 'z deals']
-ws_pos = ['y pos', 'z pos']
-ws_now = ['y now', 'z now']
-
-# Specify cell ranges for raw data
-data_deals = ['A2:N5000']
-data_pos = ['A2:O5000']
-data_now = ['A2:M5000', 'AO1:AO5000']
 
 def excel_clear_range(ws_name, cell_range):
   ws = wb[ws_name]
-  # ws = wb.active
   for row in ws[cell_range]:
     for cell in row:
       cell.value = None
 
-def excel_clear_mult_ws(ws_list, range_list):
-  for ws_name in ws_list:
-    for cell_range in range_list:
+class Account():
+   def __init__(self, name, source_deals, source_pos, source_now, source_bal_r1):
+      self.name = name
+      self.ws_source = name
+      self.ws_deals = name + ' deals'
+      self.ws_pos = name + ' pos'
+      self.ws_now = name + ' now'
+      self.input_deals = 'A2:N5000'
+      self.input_pos = 'A2:O5000'
+      self.input_now = 'A2:M5000'
+      self.input_bal = 'AO1:AO5000'
+      self.source_deals = source_deals
+      self.source_pos = source_pos
+      self.source_now = source_now
+      self.source_bal_r1 = source_bal_r1
+      self.source_bal = 'D' + str(source_bal_r1) + ':D' + str(source_bal_r1 + 3)
+
+   def clear_pos(self):
+      ws_name, cell_range = self.ws_pos, self.input_pos
       excel_clear_range(ws_name, cell_range)
 
-def mt5_init():
-  for ws_list in [ws_deals, ws_pos, ws_now]:    
-    if ws_list == ws_deals:
-        range_list = data_deals
-    elif ws_list == ws_pos:
-        range_list = data_pos
-    else:
-      range_list = data_now
-    excel_clear_mult_ws(ws_list, range_list)
+   def clear_deals(self):
+      ws_name, cell_range = self.ws_deals, self.input_deals
+      excel_clear_range(ws_name, cell_range)
 
-mt5_init()
+   def clear_now(self):
+      ws_name, cell_range = self.ws_now, self.input_now
+      excel_clear_range(ws_name, cell_range)
+      cell_range = self.input_bal
+      excel_clear_range(ws_name, cell_range)
+
+   def init_input(self):
+      self.clear_pos()
+      self.clear_deals()
+      self.clear_now()
+
+   def copy_data(self):
+      return 0
+
+acct_y = Account('y', y_source_deals, y_source_pos, y_source_now, y_source_bal_r1)
+acct_z = Account('z', z_source_deals, z_source_pos, z_source_now, z_source_bal_r1)
+
+acct_y.init_input()
+acct_z.init_input()
 
 wb.save(file_path)
-wb.close ()
+wb.close()
+
+
