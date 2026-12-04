@@ -92,17 +92,19 @@ class Account():
       to_r1 = 2
       to_c1 = 1
       excel_copy_cells(from_ws_name, from_r1, from_c1, nr, nc, to_ws_name, to_r1, to_c1)
+      # Extend formula
 
    def copy_deals(self):
       from_ws_name = self.ws_source
-      from_r1 = 8
+      from_r1 = self.source_deals_r1
       from_c1 = 1
-      nr = self.nr_pos
-      nc = self.nc_pos
+      nr = self.nr_deals
+      nc = self.nc_deals
       to_ws_name = self.ws_deals
       to_r1 = 2
       to_c1 = 1
       excel_copy_cells(from_ws_name, from_r1, from_c1, nr, nc, to_ws_name, to_r1, to_c1)
+      # Extend formula
 
    def copy_now(self):
       # Copy now position (check if there is any position first)
@@ -115,6 +117,7 @@ class Account():
       to_r1 = 2
       to_c1 = 1
       excel_copy_cells(from_ws_name, from_r1, from_c1, nr, nc, to_ws_name, to_r1, to_c1)
+      # Extend formula
 
    def copy_bal(self):
       # Copy balance details
@@ -129,10 +132,10 @@ class Account():
       excel_copy_cells(from_ws_name, from_r1, from_c1, nr, nc, to_ws_name, to_r1, to_c1)
 
    def copy_data(self):
-      # self.copy_pos()
-      # self.copy_deals()
+      self.copy_pos()
+      self.copy_deals()
       self.copy_now()
-      # self.copy_bal()
+      self.copy_bal()
 
 acct_y = Account('y', y_source_pos_rn, y_source_deals_r1, y_source_deals_rn, y_source_now_r1, y_source_now_rn, y_source_bal_r1)
 acct_z = Account('z', z_source_pos_rn, z_source_deals_r1, z_source_deals_rn, z_source_now_r1, z_source_now_rn, z_source_bal_r1)
