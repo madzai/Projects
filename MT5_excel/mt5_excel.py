@@ -57,7 +57,9 @@ class Account():
       self.n_pos = source_pos_rn - 8 + 1
       self.n_deals = source_deals_rn - source_deals_r1 + 1
       self.n_now = source_now_rn - source_now_rn + 1
-      # self.output_deals = 'A2:N' + self.n_deals
+      self.nc_pos = 13
+      self.nc_deals = 13
+      self.nc_now = 12
 
    def clear_pos(self):
       ws_name, cell_range = self.ws_pos, self.input_pos
@@ -79,7 +81,8 @@ class Account():
       self.clear_now()
 
    def copy_data(self):
-      print(wb[self.ws_deals].cell(1,1).value)
+      pass
+
 
 acct_y = Account('y', y_source_pos_rn, y_source_deals_r1, y_source_deals_rn, y_source_now_r1, y_source_now_rn, y_source_bal_r1)
 acct_z = Account('z', z_source_pos_rn, z_source_deals_r1, z_source_deals_rn, z_source_now_r1, z_source_now_rn, z_source_bal_r1)
