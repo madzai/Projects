@@ -41,10 +41,19 @@ def excel_copy_cells(from_ws_name, from_r1, from_c1, nr, nc, to_ws_name, to_r1, 
          copied_cell = from_ws.cell(from_r1 + r, from_c1 + c)
          to_ws.cell(to_r1 + r, to_c1 + c).value = copied_cell.value
 
+def letter_to_num(letters):
+   if len(letters) == 1:
+      return ord(letters)
+   elif len(letters) == 2:
+      order1 = ord(letters[0]) - ord('A') + 1
+      order2 = ord(letters[1]) - ord('A') + 1
+      return order1 * ord('Z') + order2
+   
 # extend formula from next row (up to nr of rows)
-def excel_extend_formulae(ws_name, from_c1, from_cn, from_r, nr):
+def excel_extend_formula(ws_name, from_c1, from_cn, from_r, nr):
    ws = wb[ws_name]
-   nc = ord(from_cn) - ord(from_c1) + 1
+   if len(from_c1) == 1 & len(from_cn) == 1:
+      nc = ord(from_cn) - ord(from_c1) + 1
    print(f"no. of cols: {nc}")
    print(f"no. of rows: {nr}")
    for r in range(1, nr + 1):
@@ -158,21 +167,12 @@ class Account():
       self.copy_bal()
 
    def test(self):
-      # ws_name = self.ws_now
-      # from_r1 = 2
-      # from_c1 = 14
-      # from_nc = 25
-      # to_r1 = 3
-      # to_c1 = 14
-      # to_nr = 2
-      # excel_extend_formulae(ws_name, from_r1, from_c1, from_nc, to_r1, to_c1, to_nr)
       ws_name = self.ws_now      
       from_c1 = 'N'
       from_cn = 'T'
       from_r = 2
-      # to_cell = 'N3'
       nr = 2
-      excel_extend_formulae(ws_name, from_c1, from_cn, from_r, nr)
+      excel_extend_formula(ws_name, from_c1, from_cn, from_r, nr)
 
 acct_y = Account('y', y_source_pos_rn, y_source_deals_r1, y_source_deals_rn, y_source_now_r1, y_source_now_rn, y_source_bal_r1)
 acct_z = Account('z', z_source_pos_rn, z_source_deals_r1, z_source_deals_rn, z_source_now_r1, z_source_now_rn, z_source_bal_r1)
@@ -182,7 +182,12 @@ acct_z = Account('z', z_source_pos_rn, z_source_deals_r1, z_source_deals_rn, z_s
 # acct_y.copy_data()
 # acct_z.copy_data()
 
-acct_y.test()
+# acct_y.test()
+
+print(letter_to_num('A'))
+print(letter_to_num('Z'))
+print(letter_to_num('AA'))
+print(letter_to_num('BB'))
 
 wb.save(file_path)
 wb.close()
