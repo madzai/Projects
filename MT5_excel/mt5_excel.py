@@ -41,15 +41,22 @@ def excel_copy_cells(from_ws_name, from_r1, from_c1, nr, nc, to_ws_name, to_r1, 
          copied_cell = from_ws.cell(from_r1 + r, from_c1 + c)
          to_ws.cell(to_r1 + r, to_c1 + c).value = copied_cell.value
 
-def excel_extend_formulae(from_ws_name, from_r1, from_c1, from_nc, to_ws_name, to_r1, to_c1, to_nr):
-   from_ws = wb[from_ws_name]
-   to_ws = wb[to_ws_name]
-
-   for r in range(0, to_nr):
-      for c in range(0, from_nc):
-         copied_cell = from_ws.cell(from_r1, from_c1 + c)
-         # sheet1['D6'] = Translator('=AVERAGE(C3:C5)', origin="C6").translate_formula("D6")
-         to_ws.cell(to_r1 + r, to_c1 + c) = Translator(copied_cell, origin=copied_cell).translate_formula(to_ws.cell(to_r1 + r, to_c1 + c))
+# extend formula from next row (up to nr of rows)
+def excel_extend_formulae(ws_name, from_c1, from_cn, from_r, nr):
+   ws = wb[ws_name]
+   nc = ord(from_cn) - ord(from_c1) + 1
+   print(f"no. of cols: {nc}")
+   print(f"no. of rows: {nr}")
+   for r in range(1, nr + 1):
+      for c in range(0, nc):
+         from_col = chr(ord(from_c1) + c) # e.g. N
+         from_row = str(from_r)
+         from_loc = from_col + from_row
+         to_col = from_col
+         to_row = str(from_r + r)
+         to_loc = to_col + to_row
+         print(f"{from_loc} - {to_loc}")
+         ws[to_loc] = Translator(ws[from_loc].value, origin=from_loc).translate_formula(to_loc) 
 
 class Account():
    def __init__(self, name, source_pos_rn, source_deals_r1, source_deals_rn, source_now_r1, source_now_rn, source_bal_r1):
@@ -151,15 +158,21 @@ class Account():
       self.copy_bal()
 
    def test(self):
-      from_ws_name = self.ws_now
-      from_r1 = 2
-      from_c1 = 14
-      from_nc = 25
-      to_ws_name = self.ws_now
-      to_r1 = 3
-      to_c1 = 14
-      to_nr = 2
-      excel_extend_formulae(from_ws_name, from_r1, from_c1, from_nc, to_ws_name, to_r1, to_c1, to_nr)
+      # ws_name = self.ws_now
+      # from_r1 = 2
+      # from_c1 = 14
+      # from_nc = 25
+      # to_r1 = 3
+      # to_c1 = 14
+      # to_nr = 2
+      # excel_extend_formulae(ws_name, from_r1, from_c1, from_nc, to_r1, to_c1, to_nr)
+      ws_name = self.ws_now      
+      from_c1 = 'N'
+      from_cn = 'T'
+      from_r = 2
+      # to_cell = 'N3'
+      nr = 2
+      excel_extend_formulae(ws_name, from_c1, from_cn, from_r, nr)
 
 acct_y = Account('y', y_source_pos_rn, y_source_deals_r1, y_source_deals_rn, y_source_now_r1, y_source_now_rn, y_source_bal_r1)
 acct_z = Account('z', z_source_pos_rn, z_source_deals_r1, z_source_deals_rn, z_source_now_r1, z_source_now_rn, z_source_bal_r1)
