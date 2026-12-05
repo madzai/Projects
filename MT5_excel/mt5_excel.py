@@ -1,4 +1,6 @@
 from openpyxl import load_workbook
+from openpyxl.formula.translate import Translator
+# https://www.tutorialspoint.com/python_data_persistence/data_persistence_openpyxl_module.htm
 
 # Specify file to open
 file_name = "MT5 - 12 Nov 2026 - Copy.xlsx"
@@ -106,8 +108,7 @@ class Account():
       excel_copy_cells(from_ws_name, from_r1, from_c1, nr, nc, to_ws_name, to_r1, to_c1)
       # Extend formula
 
-   def copy_now(self):
-      # Copy now position (check if there is any position first)
+   def copy_now(self):      
       from_ws_name = self.ws_source
       from_r1 = self.source_now_r1
       from_c1 = 1
@@ -116,7 +117,9 @@ class Account():
       to_ws_name = self.ws_now
       to_r1 = 2
       to_c1 = 1
-      excel_copy_cells(from_ws_name, from_r1, from_c1, nr, nc, to_ws_name, to_r1, to_c1)
+      # Copy now position (check if there is any position first)
+      if from_r1 > 0:
+         excel_copy_cells(from_ws_name, from_r1, from_c1, nr, nc, to_ws_name, to_r1, to_c1)
       # Extend formula
 
    def copy_bal(self):
@@ -143,6 +146,7 @@ acct_z = Account('z', z_source_pos_rn, z_source_deals_r1, z_source_deals_rn, z_s
 acct_y.init_input()
 acct_z.init_input()
 acct_y.copy_data()
+acct_z.copy_data()
 
 wb.save(file_path)
 wb.close()
