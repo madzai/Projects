@@ -59,23 +59,18 @@ def letter_to_num(letters):
       order2 = alph_order(letters[1])
       return order1 * alph_order('Z') + order2
    
-# extend formula from next row (up to nr of rows)
-def excel_extend_formula(ws_name, c1, cn, from_r, nr):
+# extend formula from next row (up to nr of rows) , c1 & cn are letters e.g. A, AB
+def excel_extend_formula(ws_name, c1_alph, cn_alph, from_r, nr):
    ws = wb[ws_name]
-   nc = letter_to_num(cn) - letter_to_num(c1) + 1
-   # print(f"no. of cols: {nc}")
-   # print(f"no. of rows: {nr}")
+   nc = letter_to_num(cn_alph) - letter_to_num(c1_alph) + 1
    for r in range(1, nr + 1):
       for c in range(0, nc):
-         from_col = get_column_letter(letter_to_num(c1) + c) # e.g. N
+         from_col = get_column_letter(letter_to_num(c1_alph) + c) # e.g. N
          from_row = str(from_r)
          from_loc = from_col + from_row
          to_col = from_col
          to_row = str(from_r + r)
          to_loc = to_col + to_row
-         # print(f"{from_loc} - {to_loc}")
-         # print(f"{from_loc} - {type(from_loc)}")
-         # print(f"{to_loc} - {type(to_loc)}")
          ws[to_loc] = Translator(ws[from_loc].value, origin=from_loc).translate_formula(to_loc)
 
 class Account():
@@ -130,8 +125,14 @@ class Account():
       to_ws_name = self.ws_pos
       to_r1 = 2
       to_c1 = 1
+      # no. of rows of data before adding input data, i.e. last row with formula
+      from_r = wb[to_ws_name].max_row
       excel_copy_cells(from_ws_name, from_r1, from_c1, nr, nc, to_ws_name, to_r1, to_c1)
       # Extend formula
+      ws_name = to_ws_name      
+      c1_alph = 'N'
+      cn_alph = 'AL'
+      excel_extend_formula(ws_name, c1_alph, cn_alph, from_r, nr)
 
    def copy_deals(self):
       from_ws_name = self.ws_source
@@ -142,8 +143,14 @@ class Account():
       to_ws_name = self.ws_deals
       to_r1 = 2
       to_c1 = 1
+      # no. of rows of data before adding input data, i.e. last row with formula
+      from_r = wb[to_ws_name].max_row
       excel_copy_cells(from_ws_name, from_r1, from_c1, nr, nc, to_ws_name, to_r1, to_c1)
       # Extend formula
+      ws_name = to_ws_name      
+      c1_alph = 'O'
+      cn_alph = 'X'
+      excel_extend_formula(ws_name, c1_alph, cn_alph, from_r, nr)
 
    def copy_now(self):      
       from_ws_name = self.ws_source
@@ -154,10 +161,17 @@ class Account():
       to_ws_name = self.ws_now
       to_r1 = 2
       to_c1 = 1
+
       # Copy now position (check if there is any position first)
       if from_r1 > 0:
+         # no. of rows of data before adding input data, i.e. last row with formula
+         from_r = wb[to_ws_name].max_row
          excel_copy_cells(from_ws_name, from_r1, from_c1, nr, nc, to_ws_name, to_r1, to_c1)
-      # Extend formula
+         # Extend formula
+         ws_name = to_ws_name      
+         c1_alph = 'N'
+         cn_alph = 'AL'
+         excel_extend_formula(ws_name, c1_alph, cn_alph, from_r, nr)
 
    def copy_bal(self):
       # Copy balance details
@@ -177,28 +191,18 @@ class Account():
       self.copy_now()
       self.copy_bal()
 
-   def test(self):
-      ws_name = self.ws_now      
-      c1 = 'N'
-      cn = 'AL'
-      from_r = 2
-      nr = 10
-      excel_extend_formula(ws_name, c1, cn, from_r, nr)
-
 acct_y = Account('y', y_source_pos_rn, y_source_deals_r1, y_source_deals_rn, y_source_now_r1, y_source_now_rn, y_source_bal_r1)
 acct_z = Account('z', z_source_pos_rn, z_source_deals_r1, z_source_deals_rn, z_source_now_r1, z_source_now_rn, z_source_bal_r1)
 
-# acct_y.init_input()
-# acct_z.init_input()
-# acct_y.copy_data()
-# acct_z.copy_data()
+acct_y.init_input()
+acct_z.init_input()
+acct_y.copy_data()
+acct_z.copy_data()
 
-acct_y.test()
+# acct_z.test()
 
 wb.save(file_path)
 wb.close()
-
-
 
 # print(letter_to_num('A'))
 # print(letter_to_num('Z'))
