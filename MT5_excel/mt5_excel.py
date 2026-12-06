@@ -43,8 +43,10 @@ def excel_copy_cells(from_ws_name, from_r1, from_c1, nr, nc, to_ws_name, to_r1, 
          to_ws.cell(to_r1 + r, to_c1 + c).value = copied_cell.value
 
 def alph_order(letter):
+   # not string or character
    if not isinstance(letter, str):
       return 0
+   # not single character or not A-Z
    if len(letter) != 1 or ord(letter) < ord('A') or ord(letter) > ord('Z'):
       return 0
    return ord(letter) - ord('A') + 1
@@ -58,22 +60,23 @@ def letter_to_num(letters):
       return order1 * alph_order('Z') + order2
    
 # extend formula from next row (up to nr of rows)
-def excel_extend_formula(ws_name, from_c1, from_cn, from_r, nr):
+def excel_extend_formula(ws_name, c1, cn, from_r, nr):
    ws = wb[ws_name]
-   if len(from_c1) == 1 & len(from_cn) == 1:
-      nc = ord(from_cn) - ord(from_c1) + 1
+   nc = letter_to_num(cn) - letter_to_num(c1) + 1
    print(f"no. of cols: {nc}")
    print(f"no. of rows: {nr}")
    for r in range(1, nr + 1):
       for c in range(0, nc):
-         from_col = chr(ord(from_c1) + c) # e.g. N
+         from_col = get_column_letter(letter_to_num(c1) + c) # e.g. N
          from_row = str(from_r)
          from_loc = from_col + from_row
          to_col = from_col
          to_row = str(from_r + r)
          to_loc = to_col + to_row
          print(f"{from_loc} - {to_loc}")
-         ws[to_loc] = Translator(ws[from_loc].value, origin=from_loc).translate_formula(to_loc) 
+         # print(f"{from_loc} - {type(from_loc)}")
+         # print(f"{to_loc} - {type(to_loc)}")
+         ws[to_loc] = Translator(ws[from_loc].value, origin=from_loc).translate_formula(to_loc)
 
 class Account():
    def __init__(self, name, source_pos_rn, source_deals_r1, source_deals_rn, source_now_r1, source_now_rn, source_bal_r1):
@@ -176,11 +179,11 @@ class Account():
 
    def test(self):
       ws_name = self.ws_now      
-      from_c1 = 'N'
-      from_cn = 'T'
+      c1 = 'N'
+      cn = 'T'
       from_r = 2
       nr = 2
-      excel_extend_formula(ws_name, from_c1, from_cn, from_r, nr)
+      excel_extend_formula(ws_name, c1, cn, from_r, nr)
 
 acct_y = Account('y', y_source_pos_rn, y_source_deals_r1, y_source_deals_rn, y_source_now_r1, y_source_now_rn, y_source_bal_r1)
 acct_z = Account('z', z_source_pos_rn, z_source_deals_r1, z_source_deals_rn, z_source_now_r1, z_source_now_rn, z_source_bal_r1)
@@ -190,15 +193,17 @@ acct_z = Account('z', z_source_pos_rn, z_source_deals_r1, z_source_deals_rn, z_s
 # acct_y.copy_data()
 # acct_z.copy_data()
 
-# acct_y.test()
+acct_y.test()
 
 # wb.save(file_path)
 # wb.close()
 
-print(letter_to_num('A'))
-print(letter_to_num('Z'))
-print(letter_to_num('AA'))
-print(letter_to_num('BB'))
+
+
+# print(letter_to_num('A'))
+# print(letter_to_num('Z'))
+# print(letter_to_num('AA'))
+# print(letter_to_num('BB'))
 
 # print(get_column_letter(28))
 
