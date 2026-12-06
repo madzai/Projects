@@ -1,5 +1,6 @@
 from openpyxl import load_workbook
 from openpyxl.formula.translate import Translator
+from openpyxl.utils import get_column_letter
 # https://www.tutorialspoint.com/python_data_persistence/data_persistence_openpyxl_module.htm
 
 # Specify file to open
@@ -41,13 +42,20 @@ def excel_copy_cells(from_ws_name, from_r1, from_c1, nr, nc, to_ws_name, to_r1, 
          copied_cell = from_ws.cell(from_r1 + r, from_c1 + c)
          to_ws.cell(to_r1 + r, to_c1 + c).value = copied_cell.value
 
+def alph_order(letter):
+   if not isinstance(letter, str):
+      return 0
+   if len(letter) != 1 or ord(letter) < ord('A') or ord(letter) > ord('Z'):
+      return 0
+   return ord(letter) - ord('A') + 1
+
 def letter_to_num(letters):
    if len(letters) == 1:
-      return ord(letters)
+      return alph_order(letters)
    elif len(letters) == 2:
-      order1 = ord(letters[0]) - ord('A') + 1
-      order2 = ord(letters[1]) - ord('A') + 1
-      return order1 * ord('Z') + order2
+      order1 = alph_order(letters[0])
+      order2 = alph_order(letters[1])
+      return order1 * alph_order('Z') + order2
    
 # extend formula from next row (up to nr of rows)
 def excel_extend_formula(ws_name, from_c1, from_cn, from_r, nr):
@@ -184,12 +192,16 @@ acct_z = Account('z', z_source_pos_rn, z_source_deals_r1, z_source_deals_rn, z_s
 
 # acct_y.test()
 
+# wb.save(file_path)
+# wb.close()
+
 print(letter_to_num('A'))
 print(letter_to_num('Z'))
 print(letter_to_num('AA'))
 print(letter_to_num('BB'))
 
-wb.save(file_path)
-wb.close()
+# print(get_column_letter(28))
+
+
 
 
