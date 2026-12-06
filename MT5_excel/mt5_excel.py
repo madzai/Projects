@@ -63,8 +63,8 @@ def letter_to_num(letters):
 def excel_extend_formula(ws_name, c1, cn, from_r, nr):
    ws = wb[ws_name]
    nc = letter_to_num(cn) - letter_to_num(c1) + 1
-   print(f"no. of cols: {nc}")
-   print(f"no. of rows: {nr}")
+   # print(f"no. of cols: {nc}")
+   # print(f"no. of rows: {nr}")
    for r in range(1, nr + 1):
       for c in range(0, nc):
          from_col = get_column_letter(letter_to_num(c1) + c) # e.g. N
@@ -73,7 +73,7 @@ def excel_extend_formula(ws_name, c1, cn, from_r, nr):
          to_col = from_col
          to_row = str(from_r + r)
          to_loc = to_col + to_row
-         print(f"{from_loc} - {to_loc}")
+         # print(f"{from_loc} - {to_loc}")
          # print(f"{from_loc} - {type(from_loc)}")
          # print(f"{to_loc} - {type(to_loc)}")
          ws[to_loc] = Translator(ws[from_loc].value, origin=from_loc).translate_formula(to_loc)
@@ -180,9 +180,9 @@ class Account():
    def test(self):
       ws_name = self.ws_now      
       c1 = 'N'
-      cn = 'T'
+      cn = 'AL'
       from_r = 2
-      nr = 2
+      nr = 10
       excel_extend_formula(ws_name, c1, cn, from_r, nr)
 
 acct_y = Account('y', y_source_pos_rn, y_source_deals_r1, y_source_deals_rn, y_source_now_r1, y_source_now_rn, y_source_bal_r1)
@@ -195,8 +195,8 @@ acct_z = Account('z', z_source_pos_rn, z_source_deals_r1, z_source_deals_rn, z_s
 
 acct_y.test()
 
-# wb.save(file_path)
-# wb.close()
+wb.save(file_path)
+wb.close()
 
 
 
