@@ -126,13 +126,20 @@ class Account():
       to_r1 = 2
       to_c1 = 1
       # no. of rows of data before adding input data, i.e. last row with formula
+      # len(ws['A'])
+      # print(f"{to_ws_name} - col A b4 copying data: {len(to_ws_name['A'])}") # error
+
       from_r = wb[to_ws_name].max_row
+      print(f"{to_ws_name}: copy row {from_r}, {nr} rows to add") # error: gives large no.
       excel_copy_cells(from_ws_name, from_r1, from_c1, nr, nc, to_ws_name, to_r1, to_c1)
       # Extend formula
       ws_name = to_ws_name      
       c1_alph = 'N'
       cn_alph = 'AL'
+      from_r = len(wb[to_ws_name][c1_alph])
+      print(f"col {c1_alph} row {from_r}")
       excel_extend_formula(ws_name, c1_alph, cn_alph, from_r, nr)
+      # print(f"{to_ws_name} - col A after data: {len(to_ws_name['A'])}")
 
    def copy_deals(self):
       from_ws_name = self.ws_source
@@ -144,13 +151,19 @@ class Account():
       to_r1 = 2
       to_c1 = 1
       # no. of rows of data before adding input data, i.e. last row with formula
+      # print(f"{to_ws_name} - col A b4 copying data: {len(to_ws_name['A'])}") # error
+
       from_r = wb[to_ws_name].max_row
+      print(f"{to_ws_name}: copy row {from_r}, {nr} rows to add")
       excel_copy_cells(from_ws_name, from_r1, from_c1, nr, nc, to_ws_name, to_r1, to_c1)
       # Extend formula
       ws_name = to_ws_name      
       c1_alph = 'O'
       cn_alph = 'X'
+      from_r = len(wb[to_ws_name][c1_alph])
+      print(f"col {c1_alph} row {from_r}")
       excel_extend_formula(ws_name, c1_alph, cn_alph, from_r, nr)
+      # print(f"{to_ws_name} - col A after copying data: {len(to_ws_name['A'])}")
 
    def copy_now(self):      
       from_ws_name = self.ws_source
@@ -161,17 +174,22 @@ class Account():
       to_ws_name = self.ws_now
       to_r1 = 2
       to_c1 = 1
+      # print(f"{to_ws_name} - col A b4 copying data: {len(to_ws_name['A'])}") # error
 
       # Copy now position (check if there is any position first)
       if from_r1 > 0:
          # no. of rows of data before adding input data, i.e. last row with formula
          from_r = wb[to_ws_name].max_row
+         print(f"{to_ws_name}: copy row {from_r}, {nr} rows to add")
          excel_copy_cells(from_ws_name, from_r1, from_c1, nr, nc, to_ws_name, to_r1, to_c1)
          # Extend formula
          ws_name = to_ws_name      
          c1_alph = 'N'
          cn_alph = 'AL'
+         from_r = len(wb[to_ws_name][c1_alph])
+         print(f"col {c1_alph} row {from_r}")
          excel_extend_formula(ws_name, c1_alph, cn_alph, from_r, nr)
+         # print(f"{to_ws_name} - col A after copying data: {len(to_ws_name['A'])}")
 
    def copy_bal(self):
       # Copy balance details
