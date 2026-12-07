@@ -51,6 +51,7 @@ def alph_order(letter):
       return 0
    return ord(letter) - ord('A') + 1
 
+# Col letter e.g. A -> 1, AA -> 27
 def letter_to_num(letters):
    if len(letters) == 1:
       return alph_order(letters)
@@ -58,6 +59,22 @@ def letter_to_num(letters):
       order1 = alph_order(letters[0])
       order2 = alph_order(letters[1])
       return order1 * alph_order('Z') + order2
+
+# AI
+# Get row number of the last row with data in a column (e.g. A) of a worksheet
+def excel_bottom_row(ws_name, col_alph):
+   ws = wb[ws_name]
+   if not isinstance(col_alph, str):
+      return 0
+
+   col_alph = col_alph.strip().upper()
+   if not col_alph or not col_alph.isascii() or not col_alph.isalpha():
+      return 0
+
+   for row in range(ws.max_row, 0, -1):
+      if ws[f"{col_alph}{row}"].value is not None:
+         return row
+   return 0
    
 # extend formula from next row (up to nr of rows) , c1 & cn are letters e.g. A, AB
 def excel_extend_formula(ws_name, c1_alph, cn_alph, from_r, nr):
@@ -212,23 +229,23 @@ class Account():
 acct_y = Account('y', y_source_pos_rn, y_source_deals_r1, y_source_deals_rn, y_source_now_r1, y_source_now_rn, y_source_bal_r1)
 acct_z = Account('z', z_source_pos_rn, z_source_deals_r1, z_source_deals_rn, z_source_now_r1, z_source_now_rn, z_source_bal_r1)
 
-acct_y.init_input()
-acct_z.init_input()
-acct_y.copy_data()
-acct_z.copy_data()
+# acct_y.init_input()
+# acct_z.init_input()
+# acct_y.copy_data()
+# acct_z.copy_data()
 
 # acct_z.test()
 
-wb.save(file_path)
-wb.close()
+# wb.save(file_path)
+# wb.close()
 
-# print(letter_to_num('A'))
-# print(letter_to_num('Z'))
 # print(letter_to_num('AA'))
-# print(letter_to_num('BB'))
-
 # print(get_column_letter(28))
 
+ws_name, col_alph = 'z pos', 'A'
+print(f"{ws_name} col {col_alph}: {excel_bottom_row(ws_name, col_alph)}")
 
+ws_name, col_alph = 'z pos', 'P'
+print(f"{ws_name} col {col_alph}: {excel_bottom_row(ws_name, col_alph)}")
 
 
