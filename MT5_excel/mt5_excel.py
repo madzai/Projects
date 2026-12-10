@@ -58,36 +58,20 @@ def letter_to_num(letters):
       order1 = alph_order(letters[0])
       order2 = alph_order(letters[1])
       return order1 * alph_order('Z') + order2
-
-# AI
-# Get row number of the last row with data in a column (e.g. A) of a worksheet
-def excel_bottom_row(ws_name, col_alph):
-   ws = wb[ws_name]
-   if not isinstance(col_alph, str):
-      return 0
-
-   col_alph = col_alph.strip().upper()
-   if not col_alph or not col_alph.isascii() or not col_alph.isalpha():
-      return 0
-
-   for row in range(ws.max_row, 0, -1):
-      if ws[f"{col_alph}{row}"].value is not None:
-         return row
-   return 0
    
 # extend formula from next row (up to nr of rows) , c1 & cn are letters e.g. A, AB
-def excel_extend_formula(ws_name, c1_alph, cn_alph, from_r, nr):
-   ws = wb[ws_name]
-   nc = letter_to_num(cn_alph) - letter_to_num(c1_alph) + 1
-   for r in range(1, nr + 1):
-      for c in range(0, nc):
-         from_col = get_column_letter(letter_to_num(c1_alph) + c) # e.g. N
-         from_row = str(from_r)
-         from_loc = from_col + from_row
-         to_col = from_col
-         to_row = str(from_r + r)
-         to_loc = to_col + to_row
-         ws[to_loc] = Translator(ws[from_loc].value, origin=from_loc).translate_formula(to_loc)
+# def excel_extend_formula(ws_name, c1_alph, cn_alph, from_r, nr):
+#    ws = wb[ws_name]
+#    nc = letter_to_num(cn_alph) - letter_to_num(c1_alph) + 1
+#    for r in range(1, nr + 1):
+#       for c in range(0, nc):
+#          from_col = get_column_letter(letter_to_num(c1_alph) + c) # e.g. N
+#          from_row = str(from_r)
+#          from_loc = from_col + from_row
+#          to_col = from_col
+#          to_row = str(from_r + r)
+#          to_loc = to_col + to_row
+#          ws[to_loc] = Translator(ws[from_loc].value, origin=from_loc).translate_formula(to_loc)
 
 class Account():
    def __init__(self, name, source_pos_rn, source_deals_r1, source_deals_rn, source_now_r1, source_now_rn, source_bal_r1, pos_f_row, deals_f_row, now_f_row):
@@ -141,12 +125,6 @@ class Account():
       to_r1 = 2
       to_c1 = 1
       excel_copy_cells(from_ws_name, from_r1, from_c1, nr, nc, to_ws_name, to_r1, to_c1)
-      # Extend formula
-      # ws_name = to_ws_name
-      # c1_alph, cn_alph = self.pos_f_c1, self.pos_f_cn
-      # from_r = self.pos_f_row
-      # nr = self.nr_pos - self.pos_f_row
-      # excel_extend_formula(ws_name, c1_alph, cn_alph, from_r, nr)
 
    def copy_deals(self):
       from_ws_name = self.ws_source
@@ -158,12 +136,7 @@ class Account():
       to_r1 = 2
       to_c1 = 1
       excel_copy_cells(from_ws_name, from_r1, from_c1, nr, nc, to_ws_name, to_r1, to_c1)
-      # Extend formula
-      # ws_name = to_ws_name      
-      # c1_alph, cn_alph = self.deals_f_c1, self.deals_f_cn
-      # from_r = self.deals_f_row
-      # nr = self.nr_deals - self.deals_f_row
-      # excel_extend_formula(ws_name, c1_alph, cn_alph, from_r, nr)
+
 
    def copy_now(self):      
       from_ws_name = self.ws_source
@@ -179,12 +152,6 @@ class Account():
       if from_r1 > 0:
          # no. of rows of data before adding input data, i.e. last row with formula
          excel_copy_cells(from_ws_name, from_r1, from_c1, nr, nc, to_ws_name, to_r1, to_c1)
-         # Extend formula
-         # ws_name = to_ws_name      
-         # c1_alph, cn_alph = self.now_f_c1, self.now_f_cn
-         # from_r = self.now_f_row
-         # nr = self.nr_now - self.now_f_row
-         # excel_extend_formula(ws_name, c1_alph, cn_alph, from_r, nr)
 
    def copy_bal(self):
       # Copy balance details
@@ -204,30 +171,42 @@ class Account():
       self.copy_now()
       self.copy_bal()
 
+   # def extend_pos(self):
+   #    ws_name = self.ws_pos
+   #    c1_alph, cn_alph = self.pos_f_c1, self.pos_f_cn
+   #    from_r = self.pos_f_row
+   #    nr = self.nr_pos - self.pos_f_row
+   #    excel_extend_formula(ws_name, c1_alph, cn_alph, from_r, nr)
+
+   # def extend_deals(self):
+   #    ws_name = self.ws_deals     
+   #    c1_alph, cn_alph = self.deals_f_c1, self.deals_f_cn
+   #    from_r = self.deals_f_row
+   #    nr = self.nr_deals - self.deals_f_row
+   #    excel_extend_formula(ws_name, c1_alph, cn_alph, from_r, nr)
+
+   # def extend_now(self):
+   #    ws_name = self.ws_now      
+   #    c1_alph, cn_alph = self.now_f_c1, self.now_f_cn
+   #    from_r = self.now_f_row
+   #    nr = self.nr_now - self.now_f_row
+   #    excel_extend_formula(ws_name, c1_alph, cn_alph, from_r, nr)
+
+   # def extend_formula(self):
+   #    self.extend_pos()
+   #    self.extend_deals()
+   #    self.extend_now()
+
 acct_y = Account('y', y_source_pos_rn, y_source_deals_r1, y_source_deals_rn, y_source_now_r1, y_source_now_rn, y_source_bal_r1, y_pos_f_row, y_deals_f_row, y_now_f_row)
 acct_z = Account('z', z_source_pos_rn, z_source_deals_r1, z_source_deals_rn, z_source_now_r1, z_source_now_rn, z_source_bal_r1, z_pos_f_row, z_deals_f_row, z_now_f_row)
 
-# acct_z.test()
-
-# acct_y.init_input()
-# acct_z.init_input()
+acct_y.init_input()
+acct_z.init_input()
 acct_y.copy_data()
 acct_z.copy_data()
 
 wb.save(file_path)
 wb.close()
 
-# error
-# ws_name, c1_alph, cn_alph, from_r, nr = 'z pos', letter_to_num('P'), letter_to_num('AO'), z_pos_f_row, 10
-# excel_extend_formula(ws_name, c1_alph, cn_alph, from_r, nr)
-
-# print(letter_to_num('AA'))
-# print(get_column_letter(28))
-
-# ws_name, col_alph = 'z pos', 'A'
-# print(f"{ws_name} col {col_alph}: {excel_bottom_row(ws_name, col_alph)}")
-
-# ws_name, col_alph = 'z pos', 'P'
-# print(f"{ws_name} col {col_alph}: {excel_bottom_row(ws_name, col_alph)}")
 
 
