@@ -93,7 +93,7 @@ class Account():
       self.input_bal = 'AO1:AO5000'
       self.nr_pos = source_pos_rn - 8 + 1
       self.nr_deals = source_deals_rn - source_deals_r1 + 1
-      self.nr_now = source_now_rn - source_now_rn + 1
+      self.nr_now = source_now_rn - source_now_r1 + 1
       self.nc_pos, self.nc_deals, self.nc_now = 13, 13, 12
       # Formula columns and row no. to copy formula from
       self.pos_f_c1, self.pos_f_cn = 'P', 'AO'
