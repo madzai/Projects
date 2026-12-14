@@ -3,24 +3,24 @@ from openpyxl.formula.translate import Translator
 from openpyxl.utils import get_column_letter
 
 # Specify file to open
-file_name = "MT5 - 12 Nov 2026 - Copy.xlsx"
+file_name = "MT5 - 14 Dec 2026.xlsx"
 folder_path = "E:/Investment/Stocks/MT5 Reports/"
 file_path = folder_path + file_name
 
 # Parms to specify Excel cell locations
-y_source_pos_rn = 201
-y_source_deals_r1, y_source_deals_rn = 634, 1120
-y_source_now_r1, y_source_now_rn = 1124, 1124
-y_source_bal_r1 = 1126
+y_source_pos_rn = 203
+y_source_deals_r1, y_source_deals_rn = 642, 1133
+y_source_now_r1, y_source_now_rn = 1137, 1138
+y_source_bal_r1 = 1140
 # Row number for copying formula
-y_pos_f_row, y_deals_f_row, y_now_f_row = 193, 482, 2
+y_pos_f_row, y_deals_f_row, y_now_f_row = 187, 476, 2
 
-z_source_pos_rn = 254
-z_source_deals_r1, z_source_deals_rn = 795, 1392
-z_source_now_r1, z_source_now_rn = 0, 0
-z_source_bal_r1 = 1394
+z_source_pos_rn = 255
+z_source_deals_r1, z_source_deals_rn = 802, 1407
+z_source_now_r1, z_source_now_rn = 1411, 1414
+z_source_bal_r1 = 1416
 # Row number for copying formula
-z_pos_f_row, z_deals_f_row, z_now_f_row = 245, 599, 2
+z_pos_f_row, z_deals_f_row, z_now_f_row = 244, 599, 2
 
 wb = load_workbook(file_path)
 
@@ -60,18 +60,23 @@ def letter_to_num(letters):
       return order1 * alph_order('Z') + order2
    
 # extend formula from next row (up to nr of rows) , c1 & cn are letters e.g. A, AB
-# def excel_extend_formula(ws_name, c1_alph, cn_alph, from_r, nr):
-#    ws = wb[ws_name]
-#    nc = letter_to_num(cn_alph) - letter_to_num(c1_alph) + 1
-#    for r in range(1, nr + 1):
-#       for c in range(0, nc):
-#          from_col = get_column_letter(letter_to_num(c1_alph) + c) # e.g. N
-#          from_row = str(from_r)
-#          from_loc = from_col + from_row
-#          to_col = from_col
-#          to_row = str(from_r + r)
-#          to_loc = to_col + to_row
-#          ws[to_loc] = Translator(ws[from_loc].value, origin=from_loc).translate_formula(to_loc)
+def excel_extend_formula(ws_name, c1_alph, cn_alph, from_r, nr):
+   ws = wb[ws_name]
+   nc = letter_to_num(cn_alph) - letter_to_num(c1_alph) + 1
+   # print(f"{ws_name}: {nr} rows from row {from_r}, {nc} columns")
+   if nr > 0:
+      for r in range(1, nr + 1):
+         for c in range(0, nc):
+            from_col = get_column_letter(letter_to_num(c1_alph) + c) # e.g. N
+            from_row = str(from_r)
+            from_loc = from_col + from_row
+            to_col = from_col
+            to_row = str(from_r + r)
+            to_loc = to_col + to_row
+            # Check if the destination cell has a forumla first before copying formula
+            source_value = ws[from_loc].value
+            if source_value is not None and isinstance(source_value, str) and source_value.startswith("="):
+               ws[to_loc] = Translator(source_value, origin=from_loc).translate_formula(to_loc)
 
 class Account():
    def __init__(self, name, source_pos_rn, source_deals_r1, source_deals_rn, source_now_r1, source_now_rn, source_bal_r1, pos_f_row, deals_f_row, now_f_row):
@@ -171,42 +176,57 @@ class Account():
       self.copy_now()
       self.copy_bal()
 
-   # def extend_pos(self):
-   #    ws_name = self.ws_pos
-   #    c1_alph, cn_alph = self.pos_f_c1, self.pos_f_cn
-   #    from_r = self.pos_f_row
-   #    nr = self.nr_pos - self.pos_f_row
-   #    excel_extend_formula(ws_name, c1_alph, cn_alph, from_r, nr)
+   def extend_pos(self):
+      ws_name = self.ws_pos
+      c1_alph, cn_alph = self.pos_f_c1, self.pos_f_cn
+      from_r = self.pos_f_row
+      nr = self.nr_pos - self.pos_f_row + 1
+      excel_extend_formula(ws_name, c1_alph, cn_alph, from_r, nr)
 
-   # def extend_deals(self):
-   #    ws_name = self.ws_deals     
-   #    c1_alph, cn_alph = self.deals_f_c1, self.deals_f_cn
-   #    from_r = self.deals_f_row
-   #    nr = self.nr_deals - self.deals_f_row
-   #    excel_extend_formula(ws_name, c1_alph, cn_alph, from_r, nr)
+   def extend_deals(self):
+      ws_name = self.ws_deals     
+      c1_alph, cn_alph = self.deals_f_c1, self.deals_f_cn
+      from_r = self.deals_f_row
+      nr = self.nr_deals - self.deals_f_row + 1
+      excel_extend_formula(ws_name, c1_alph, cn_alph, from_r, nr)
 
-   # def extend_now(self):
-   #    ws_name = self.ws_now      
-   #    c1_alph, cn_alph = self.now_f_c1, self.now_f_cn
-   #    from_r = self.now_f_row
-   #    nr = self.nr_now - self.now_f_row
-   #    excel_extend_formula(ws_name, c1_alph, cn_alph, from_r, nr)
+   def extend_now(self):
+      ws_name = self.ws_now      
+      c1_alph, cn_alph = self.now_f_c1, self.now_f_cn
+      from_r = self.now_f_row
+      nr = self.nr_now - self.now_f_row + 1
+      excel_extend_formula(ws_name, c1_alph, cn_alph, from_r, nr)
 
-   # def extend_formula(self):
-   #    self.extend_pos()
-   #    self.extend_deals()
-   #    self.extend_now()
+   def extend_formula(self):
+      self.extend_pos()
+      self.extend_deals()
+      self.extend_now()
+
+   def renew(self):
+      self.init_input()
+      self.copy_data()
+      self.extend_formula()
+
 
 acct_y = Account('y', y_source_pos_rn, y_source_deals_r1, y_source_deals_rn, y_source_now_r1, y_source_now_rn, y_source_bal_r1, y_pos_f_row, y_deals_f_row, y_now_f_row)
 acct_z = Account('z', z_source_pos_rn, z_source_deals_r1, z_source_deals_rn, z_source_now_r1, z_source_now_rn, z_source_bal_r1, z_pos_f_row, z_deals_f_row, z_now_f_row)
 
-acct_y.init_input()
-acct_z.init_input()
-acct_y.copy_data()
-acct_z.copy_data()
+acct_y.renew()
+acct_z.renew()
+
+# acct_y.init_input()
+# acct_z.init_input()
+# acct_y.copy_data()
+# acct_z.copy_data()
+# acct_y.extend_formula()
+# acct_z.extend_formula()
+
+# Test for extend formula function - OK
+# ws_name, c1_alph, cn_alph, from_r, nr = 'z pos', 'P', 'AO', 248, 5
+# excel_extend_formula(ws_name, c1_alph, cn_alph, from_r, nr)
 
 wb.save(file_path)
-wb.close()
+wb.close() 
 
 
 
