@@ -41,6 +41,8 @@ def excel_copy_cells(from_ws_name, from_r1, from_c1, nr, nc, to_ws_name, to_r1, 
          copied_cell = from_ws.cell(from_r1 + r, from_c1 + c)
          to_ws.cell(to_r1 + r, to_c1 + c).value = copied_cell.value
 
+
+
 def alph_order(letter):
    # not string or character
    if not isinstance(letter, str):
@@ -78,6 +80,25 @@ def excel_extend_formula(ws_name, c1_alph, cn_alph, from_r, nr):
             if source_value is not None and isinstance(source_value, str) and source_value.startswith("="):
                ws[to_loc] = Translator(source_value, origin=from_loc).translate_formula(to_loc)
 
+def excel_1st_match_in_col(ws_name, col_alph, keyword):
+   if not isinstance(col_alph, str):
+      return 0
+
+   col_alph = col_alph.upper()
+   if not col_alph or any(not ('A' <= letter <= 'Z') for letter in col_alph):
+      return 0
+
+   ws = wb[ws_name]
+   col_num = 0
+   for letter in col_alph:
+      col_num = col_num * 26 + (ord(letter) - ord('A') + 1)
+
+   for row_num in range(1, ws.max_row + 1):
+      if ws.cell(row=row_num, column=col_num).value == keyword:
+         return row_num
+
+   return 0
+
 class Account():
    def __init__(self, name, source_pos_rn, source_deals_r1, source_deals_rn, source_now_r1, source_now_rn, source_bal_r1, pos_f_row, deals_f_row, now_f_row):
       self.name = name
@@ -105,6 +126,7 @@ class Account():
 
       # - Balance
       # r1: col A with value "Balance:"
+      # rn: r1 + 3
 
       # - Now
       # r1: col A with value "Open Positions" + 2 rows
@@ -115,6 +137,7 @@ class Account():
       # rn: Now r1 - 2
 
       # - Positions
+      # r1: 8
       # rn: col A with value "Orders" - 1 row
 
    def clear_pos(self):
@@ -227,22 +250,35 @@ class Account():
 acct_y = Account('y', y_source_pos_rn, y_source_deals_r1, y_source_deals_rn, y_source_now_r1, y_source_now_rn, y_source_bal_r1, y_pos_f_row, y_deals_f_row, y_now_f_row)
 acct_z = Account('z', z_source_pos_rn, z_source_deals_r1, z_source_deals_rn, z_source_now_r1, z_source_now_rn, z_source_bal_r1, z_pos_f_row, z_deals_f_row, z_now_f_row)
 
-acct_y.renew()
-acct_z.renew()
+# acct_y.renew()
+# acct_z.renew()
 
-# acct_y.init_input()
-# acct_z.init_input()
-# acct_y.copy_data()
-# acct_z.copy_data()
-# acct_y.extend_formula()
-# acct_z.extend_formula()
+ws_name, col_alph = 'y', 'A'
+print(f"{ws_name}")
 
-# Test for extend formula function - OK
-# ws_name, c1_alph, cn_alph, from_r, nr = 'z pos', 'P', 'AO', 248, 5
-# excel_extend_formula(ws_name, c1_alph, cn_alph, from_r, nr)
+keyword = 'Balance:'
+bal_r1 = excel_1st_match_in_col(ws_name, col_alph, keyword)
+bal_rn = bal_r1 + 3
+print(f"Balance: {bal_r1} - {bal_rn}")
 
-wb.save(file_path)
-wb.close() 
+keyword = 'Open Positions'
+now_r1 = excel_1st_match_in_col(ws_name, col_alph, keyword) + 2
+now_rn = bal_r1 - 2
+print(f"Now: {now_r1} - {now_rn}")
+
+keyword = 'Deals'
+deals_r1 = excel_1st_match_in_col(ws_name, col_alph, keyword) + 2
+deals_rn = now_r1 - 4
+print(f"Deals: {deals_r1} - {deals_rn}")
+
+keyword = 'Orders'
+pos_r1 = 8
+pos_rn = excel_1st_match_in_col(ws_name, col_alph, keyword) - 1
+print(f"Pos: {pos_r1} - {pos_rn}")
+
+
+# wb.save(file_path)
+# wb.close() 
 
 
 
