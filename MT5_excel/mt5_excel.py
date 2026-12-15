@@ -101,6 +101,22 @@ class Account():
       self.now_f_c1, self.now_f_cn = 'N', 'AL'
       self.pos_f_row, self.deals_f_row, self.now_f_row = pos_f_row, deals_f_row, now_f_row
 
+      # MT5 cell locations
+
+      # - Balance
+      # r1: col A with value "Balance:"
+
+      # - Now
+      # r1: col A with value "Open Positions" + 2 rows
+      # rn: Balance r1 - 2
+
+      # - Deals
+      # r1: col A with value "Deals" + 2 rows
+      # rn: Now r1 - 2
+
+      # - Positions
+      # rn: col A with value "Orders" - 1 row
+
    def clear_pos(self):
       ws_name, cell_range = self.ws_pos, self.input_pos
       excel_clear_cells(ws_name, cell_range)
