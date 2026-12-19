@@ -3,20 +3,9 @@ from openpyxl.formula.translate import Translator
 from openpyxl.utils import get_column_letter
 
 # Specify file to open
-file_name = "MT5 - 14 Dec 2026.xlsx"
+file_name = "MT5 - 12 Nov 2026 - Copy.xlsx"
 folder_path = "E:/Investment/Stocks/MT5 Reports/"
 file_path = folder_path + file_name
-
-# Parms to specify Excel cell locations
-# y_source_pos_rn = 203
-# y_source_deals_r1, y_source_deals_rn = 642, 1133
-# y_source_now_r1, y_source_now_rn = 1137, 1138
-# y_source_bal_r1 = 1140
-
-# z_source_pos_rn = 255
-# z_source_deals_r1, z_source_deals_rn = 802, 1407
-# z_source_now_r1, z_source_now_rn = 1411, 1414
-# z_source_bal_r1 = 1416
 
 # Row number for copying formula
 y_pos_f_row, y_deals_f_row, y_now_f_row = 187, 476, 2
@@ -41,8 +30,6 @@ def excel_copy_cells(from_ws_name, from_r1, from_c1, nr, nc, to_ws_name, to_r1, 
          copied_cell = from_ws.cell(from_r1 + r, from_c1 + c)
          to_ws.cell(to_r1 + r, to_c1 + c).value = copied_cell.value
 
-
-
 def alph_order(letter):
    # not string or character
    if not isinstance(letter, str):
@@ -54,14 +41,6 @@ def alph_order(letter):
 
 # Col letter e.g. A -> 1, AA -> 27
 def letter_to_num(letters):
-   # self
-   # if len(letters) == 1:
-   #    return alph_order(letters)
-   # elif len(letters) == 2:
-   #    order1 = alph_order(letters[0])
-   #    order2 = alph_order(letters[1])
-   #    return order1 * alph_order('Z') + order2
-   # AI
    col_num = 0
    for letter in letters:
       col_num = col_num * 26 + (ord(letter) - ord('A') + 1)
@@ -104,7 +83,6 @@ def excel_1st_match_in_col(ws_name, col_alph, keyword):
    return 0
 
 class Account():
-   # def __init__(self, name, source_pos_rn, source_deals_r1, source_deals_rn, source_now_r1, source_now_rn, source_bal_r1, pos_f_row, deals_f_row, now_f_row):
    def __init__(self, name, pos_f_row, deals_f_row, now_f_row):
       self.name = name
       self.ws_source = name
@@ -141,30 +119,6 @@ class Account():
       self.deals_f_c1, self.deals_f_cn = 'O', 'X'
       self.now_f_c1, self.now_f_cn = 'N', 'AL'
       self.pos_f_row, self.deals_f_row, self.now_f_row = pos_f_row, deals_f_row, now_f_row
-
-   def test(self):
-      print(self.name)
-      print()
-      keyword = 'Pos'
-      print(keyword)
-      print(self.source_pos_r1)
-      print(self.source_pos_rn)
-      print()
-      keyword = 'Deals'
-      print(keyword)
-      print(self.source_deals_r1)
-      print(self.source_deals_rn)
-      print()
-      keyword = 'Now'
-      print(keyword)
-      print(self.source_now_r1) 
-      print(self.source_now_rn) 
-      print()
-      keyword = 'Balance'
-      print(keyword)
-      print(self.source_bal_r1)
-      print(self.source_bal_rn)
-      print()
 
    def clear_pos(self):
       ws_name, cell_range = self.ws_pos, self.input_pos
@@ -273,13 +227,8 @@ class Account():
       self.extend_formula()
 
 
-# acct_y = Account('y', y_source_pos_rn, y_source_deals_r1, y_source_deals_rn, y_source_now_r1, y_source_now_rn, y_source_bal_r1, y_pos_f_row, y_deals_f_row, y_now_f_row)
-# acct_z = Account('z', z_source_pos_rn, z_source_deals_r1, z_source_deals_rn, z_source_now_r1, z_source_now_rn, z_source_bal_r1, z_pos_f_row, z_deals_f_row, z_now_f_row)
 acct_y = Account('y', y_pos_f_row, y_deals_f_row, y_now_f_row)
 acct_z = Account('z', z_pos_f_row, z_deals_f_row, z_now_f_row)
-
-# acct_y.test()
-# acct_z.test()
 
 acct_y.renew()
 acct_z.renew()
