@@ -3,7 +3,7 @@ from openpyxl.formula.translate import Translator
 from openpyxl.utils import get_column_letter
 
 # Specify file to open
-file_name = "MT5 - 12 Nov 2026 - Copy.xlsx"
+file_name = "MT5 - 19 Dec 2026.xlsx"
 folder_path = "E:/Investment/Stocks/MT5 Reports/"
 file_path = folder_path + file_name
 
